@@ -80,6 +80,8 @@ install:
 	$(INSTALL_PROG) $(LIBFILE) $(plugindir)/$(LIBFILE)
 	@mkdir -p $(datadir)/smartmet/grid-gui
 	$(INSTALL_DATA) ui/*.html ui/*.js ui/*.css $(datadir)/smartmet/grid-gui/
+	@mkdir -p $(datadir)/smartmet/config-schema
+	$(INSTALL_DATA) cnf/config-schema.json $(datadir)/smartmet/config-schema/plugins.grid-gui.json
 
 test:
 	@if [ -d test ] ; then $(MAKE) -C test $@; else echo "No tests available"; fi
