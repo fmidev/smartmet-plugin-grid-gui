@@ -62,6 +62,8 @@
 #include <iostream>
 #include <sstream>
 #include "Attributes.h"
+#include <fmt/format.h>
+#include <string>
 
 namespace SmartMet
 {
@@ -1930,15 +1932,13 @@ void appendMessageByteRow(std::ostringstream& ostr,uint r,const std::vector<ucha
   uint size = messageBytes.size();
   uint ssize = messageSections.size();
 
-  char tmp[2000];
-  char tmp2[2000];
+  std::string tmp;
+  std::string tmp2;
 
   uint a = r*16;
-  char *p = tmp;
-  char *p2 = tmp2;
-  p2 += sprintf(p2,"<TD bgColor=\"#C0C0C0\"></TD>");
+  tmp2 += "<TD bgColor=\"#C0C0C0\"></TD>";
 
-  p += sprintf(p,R"(<TR><TD bgColor="#C0C0C0" width="50">%08X</TD>)",a);
+  tmp += fmt::format(R"(<TR><TD bgColor="#C0C0C0" width="50">{:08X}</TD>)",a);
   for (uint c=0; c<16; c++)
   {
     if (scnt < ssize  &&  cnt == messageSections[scnt])
@@ -1953,22 +1953,22 @@ void appendMessageByteRow(std::ostringstream& ostr,uint r,const std::vector<ucha
 
     if (cnt < size)
     {
-      p += sprintf(p,"<TD width=\"20\"%s>%02X</TD>",color.c_str(),messageBytes[cnt]);
+      tmp += fmt::format("<TD width=\"20\"{}>{:02X}</TD>",color.c_str(),messageBytes[cnt]);
 
       if (isalnum(messageBytes[cnt]))
-        p2 += sprintf(p2,"<TD%s>%c</TD>",color.c_str(),messageBytes[cnt]);
+        tmp2 += fmt::format("<TD{}>{:c}</TD>",color.c_str(),messageBytes[cnt]);
       else
-        p2 += sprintf(p2,"<TD%s>.</TD>",color.c_str());
+        tmp2 += fmt::format("<TD{}>.</TD>",color.c_str());
     }
     else
     {
-      p += sprintf(p,"<TD width=\"20\"%s></TD>",color.c_str());
-      p2 += sprintf(p2,"<TD%s>.</TD>",color.c_str());
+      tmp += fmt::format("<TD width=\"20\"{}></TD>",color.c_str());
+      tmp2 += fmt::format("<TD{}>.</TD>",color.c_str());
     }
 
     cnt++;
   }
-  sprintf(p,"%s</TR>\n",tmp2);
+  tmp += fmt::format("{}</TR>\n",tmp2);
   ostr << tmp;
 }
 }  // namespace
@@ -2015,8 +2015,7 @@ int Plugin::page_message(const Spine::Reactor & /*theReactor*/,
 
     rows = std::min<SmartMet::uint>(rows, 1000);
 
-    char tmp[2000];
-    char *p = tmp;
+    std::string tmp;
 
     ostr << "<HTML><BODY>\n";
     ostr << "<TABLE border=\"1\" style=\"font-family:Arial; font-size:14; color:#000000; background:#FFFFFF;\">\n";
@@ -2024,12 +2023,12 @@ int Plugin::page_message(const Spine::Reactor & /*theReactor*/,
 
 
     for (uint c=0; c<16; c++)
-      p += sprintf(p,R"(<TD width="20" align="center">%02X</TD>)",c);
+      tmp += fmt::format(R"(<TD width="20" align="center">{:02X}</TD>)",c);
 
-    p += sprintf(p,"<TD width=\"20\"></TD>");
+    tmp += "<TD width=\"20\"></TD>";
 
     for (uint c=0; c<16; c++)
-      p += sprintf(p,R"(<TD width="20" align="center">%02X</TD>)",c);
+      tmp += fmt::format(R"(<TD width="20" align="center">{:02X}</TD>)",c);
 
     ostr << tmp;
     ostr << "</TR>";
@@ -2144,7 +2143,7 @@ int Plugin::page_download(const Spine::Reactor & /*theReactor*/,
 
 namespace
 {
-/*! \brief Returns the printf format for the grid values based on their maximum. */
+/*! \brief Returns the fmt format for the grid values based on their maximum. */
 
 std::string valueFormatString(const T::ParamValue_vec& values)
 {
@@ -2157,12 +2156,12 @@ std::string valueFormatString(const T::ParamValue_vec& values)
   }
 
   if (max < 0.00001)
-    return "%.14f";
+    return "{:.14f}";
   if (max < 0.001)
-    return "%.12f";
+    return "{:.12f}";
   if (max < 0.1)
-    return "%.6f";
-  return "%.3f";
+    return "{:.6f}";
+  return "{:.3f}";
 }
 
 /*! \brief Writes a grid value with the given format, or "Null" if it is missing. */
@@ -2171,9 +2170,7 @@ void appendGridValue(std::ostringstream& ostr,T::ParamValue value,const std::str
 {
   if (value != ParamValueMissing)
   {
-    char tmp[1000];
-    sprintf(tmp,formatStr.c_str(),value);
-    ostr << tmp;
+    ostr << fmt::format(fmt::runtime(formatStr),value);
   }
   else
   {
@@ -2198,7 +2195,7 @@ int Plugin::page_table(const Spine::Reactor & /*theReactor*/,
     std::string fileIdStr = session.getAttribute(ATTR_FILE_ID);
     std::string messageIndexStr = session.getAttribute(ATTR_MESSAGE_INDEX);
 
-    char tmp[1000];
+    std::string tmp;
 
     if (fileIdStr.empty())
       return HTTP::Status::ok;
@@ -2262,7 +2259,7 @@ int Plugin::page_table(const Spine::Reactor & /*theReactor*/,
     ostr << "<TR bgColor=\"#D0D0D0\"><TD></TD><TD></TD>";
     for (uint x=0; x<width; x++)
     {
-      sprintf(tmp,"%.3f",(*coordinates)[x].x());
+      tmp = fmt::format("{:.3f}",(*coordinates)[x].x());
       ostr << "<TD>" << tmp << "</TD>";
     }
     ostr << "</TR>\n";
@@ -2280,7 +2277,7 @@ int Plugin::page_table(const Spine::Reactor & /*theReactor*/,
 
       // ### Row index and Y coordinate:
 
-      sprintf(tmp,"%.3f",(*coordinates)[c].y());
+      tmp = fmt::format("{:.3f}",(*coordinates)[c].y());
       ostr << "<TR><TD bgColor=\"#E0E0E0\">" << y << "</TD><TD bgColor=\"#D0D0D0\">" << tmp << "</TD>";
 
       // ### Columns:
@@ -2330,7 +2327,7 @@ int Plugin::page_coordinates(const Spine::Reactor & /*theReactor*/,
     std::string fileIdStr = session.getAttribute(ATTR_FILE_ID);
     std::string messageIndexStr = session.getAttribute(ATTR_MESSAGE_INDEX);
 
-    char tmp[1000];
+    std::string tmp;
 
     if (fileIdStr.empty())
       return HTTP::Status::ok;
@@ -2391,7 +2388,7 @@ int Plugin::page_coordinates(const Spine::Reactor & /*theReactor*/,
         ostr << "<TD>";
         if (c < coordinates.mCoordinateList.size())
         {
-          sprintf(tmp,"%.8f,%.8f",coordinates.mCoordinateList[c].y(),coordinates.mCoordinateList[c].x());
+          tmp = fmt::format("{:.8f},{:.8f}",coordinates.mCoordinateList[c].y(),coordinates.mCoordinateList[c].x());
           ostr << tmp;
         }
         c++;

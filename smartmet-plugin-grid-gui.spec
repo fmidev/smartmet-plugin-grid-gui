@@ -4,7 +4,7 @@
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
 Version: 26.12.4
-Release: 2%{?dist}.fmi
+Release: 3%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-grid-gui
@@ -81,6 +81,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/%{DIRNAME}
 
 %changelog
+* Fri Dec 04 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-3.fmi
+- Strings are formatted with fmt::format into std::string instead of sprintf into character buffers of fixed size
+
 * Fri Dec 4 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.4-2.fmi
 - Rebuilt for the grid-content and grid engine ABI changes
 
