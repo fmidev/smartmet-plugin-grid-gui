@@ -691,6 +691,10 @@ void Plugin::saveMap(const char *imageFile,uint columns,uint rows,T::ParamValue_
   FUNCTION_TRACE
   try
   {
+    // The values are divided by the blur
+    if (blur == 0)
+      blur = 1;
+
     const bool zeroIsMissingValue = isZeroMissing(missingStr);
 
     uint landColor = getColorValue(landMask);
