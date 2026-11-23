@@ -6155,6 +6155,19 @@ int Plugin::request(const Spine::Reactor &theReactor,
 
     updateSessionAttributes(session,map);
 
+    // The file id and the message index are written into the pages as JavaScript numbers
+    // (onclick="getImageCoords(event,this,<file>,<message>,...)"), so nothing else is accepted
+
+    for (const char *name : {ATTR_FILE_ID,ATTR_MESSAGE_INDEX})
+    {
+      const std::string value = session.getAttribute(name);
+      if (!std::all_of(value.begin(),value.end(),[](unsigned char ch) { return isdigit(ch) != 0; }))
+      {
+        theResponse.setHeader("Content-Type", "text/plain; charset=UTF-8");
+        theResponse.setContent("The file id and the message index must be numbers\n");
+        return HTTP::Status::bad_request;
+      }
+    }
 
     if (!itsGridEngine->isEnabled())
     {

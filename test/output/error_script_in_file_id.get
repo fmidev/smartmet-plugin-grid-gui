@@ -1,0 +1,4 @@
+Status: 400
+Content-Type: text/plain; charset=UTF-8
+
+The file id and the message index must be numbers
