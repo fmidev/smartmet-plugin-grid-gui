@@ -39,6 +39,7 @@
 #include <grid-files/identification/LevelDef.h>
 #include <grid-files/identification/ProcessingTypeDef.h>
 #include <json/json.h>
+#include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
 #include <strings.h>
 #include <cmath>
@@ -1584,6 +1585,7 @@ Json::Value Plugin::api_sample(const HTTP::Request& theRequest)
 
     for (long long j = j0; j < j1; j++)
     {
+      Fmi::check_cancelled();
       Json::Value v(Json::arrayValue);
       Json::Value la(Json::arrayValue);
       Json::Value lo(Json::arrayValue);
