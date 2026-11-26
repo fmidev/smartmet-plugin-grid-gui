@@ -1,0 +1,2 @@
+GET /gui/image?file=4&message=3660&geometry=5901&colormap=Empty%20map HTTP/1.0
+X-Test-Headers: Content-Type

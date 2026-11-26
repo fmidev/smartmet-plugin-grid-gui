@@ -193,6 +193,10 @@ uint ColorMapFile::getColor(double value)
 
     // NOTICE: Lock thread before usage
 
+    // A file with names but no values: there is no first or last colour to use
+    if (mColorMap.empty())
+      return 0x00FFFFFF;
+
     auto it = mColorMap.find(value);
     if (it != mColorMap.end())
       return it->second;
@@ -233,6 +237,10 @@ uint ColorMapFile::getSmoothColor(double value)
       return 0x00FFFFFF;
 
     // NOTICE: Lock thread before usage
+
+    // A file with names but no values: there is no first or last colour to use
+    if (mColorMap.empty())
+      return 0x00FFFFFF;
 
     auto it = mColorMap.find(value);
     if (it != mColorMap.end())
