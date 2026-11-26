@@ -43,6 +43,7 @@
 #include <macgyver/Exception.h>
 #include <strings.h>
 #include <cmath>
+#include <limits>
 #include <map>
 #include <set>
 #include <tuple>
@@ -102,6 +103,18 @@ long long requiredInteger(const HTTP::Request& theRequest, const char* name)
   {
     throw BadRequest(std::string("Parameter '") + name + "' must be an integer");
   }
+}
+
+// An id of a narrower type than the parsed integer. A value which does not fit is rejected:
+// a plain cast would turn it into the id of another record (4294967297 into producer 1).
+
+template <typename Id>
+Id requiredIdParameter(const HTTP::Request& theRequest, const char* name)
+{
+  const long long value = requiredInteger(theRequest, name);
+  if (value < 0 || static_cast<unsigned long long>(value) > std::numeric_limits<Id>::max())
+    throw BadRequest(std::string("Parameter '") + name + "' is out of range");
+  return static_cast<Id>(value);
 }
 
 long long optionalInteger(const HTTP::Request& theRequest, const char* name, long long defaultValue)
@@ -683,7 +696,7 @@ Json::Value Plugin::api_generations(const HTTP::Request& theRequest)
 {
   try
   {
-    const auto producerId = static_cast<T::ProducerId>(requiredInteger(theRequest, "producer"));
+    const auto producerId = requiredIdParameter<T::ProducerId>(theRequest, "producer");
     auto contentServer = itsGridEngine->getContentServer_sptr();
 
     T::GenerationInfoList all;
@@ -937,7 +950,7 @@ Json::Value Plugin::api_key(const HTTP::Request& theRequest)
   try
   {
     const auto fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
-    const auto messageIndex = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message"));
+    const auto messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
     auto contentServer = itsGridEngine->getContentServer_sptr();
 
     T::ContentInfo info;
@@ -1088,7 +1101,7 @@ Json::Value Plugin::api_value(const HTTP::Request& theRequest)
   try
   {
     const auto fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
-    const auto messageIndex = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message"));
+    const auto messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
     auto contentServer = itsGridEngine->getContentServer_sptr();
     auto dataServer = itsGridEngine->getDataServer_sptr();
 
@@ -1361,13 +1374,13 @@ Json::Value Plugin::api_stats(const HTTP::Request& theRequest)
   {
     ImagePaintParameters params;
     params.fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
-    params.messageIndex = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message"));
+    params.messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
     params.geometryId = static_cast<T::GeometryId>(requiredInteger(theRequest, "geometry"));
     params.projectionId = static_cast<T::GeometryId>(optionalInteger(theRequest, "projection", 0));
     if (theRequest.getParameter("file2"))
     {
       params.fileId2 = static_cast<T::FileId>(requiredInteger(theRequest, "file2"));
-      params.messageIndex2 = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message2"));
+      params.messageIndex2 = requiredIdParameter<T::MessageIndex>(theRequest, "message2");
     }
     // The unit the values are shown in
     params.valueScale = optionalNumber(theRequest, "scale", 1);
@@ -1452,7 +1465,7 @@ Json::Value Plugin::api_info(const HTTP::Request& theRequest)
   try
   {
     const auto fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
-    const auto messageIndex = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message"));
+    const auto messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
     auto contentServer = itsGridEngine->getContentServer_sptr();
     auto dataServer = itsGridEngine->getDataServer_sptr();
 
@@ -1548,7 +1561,7 @@ Json::Value Plugin::api_sample(const HTTP::Request& theRequest)
   try
   {
     const auto fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
-    const auto messageIndex = static_cast<T::MessageIndex>(requiredInteger(theRequest, "message"));
+    const auto messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
     const long long i0 = optionalInteger(theRequest, "i0", 0);
     const long long j0 = optionalInteger(theRequest, "j0", 0);
     const long long size = optionalInteger(theRequest, "size", 50);
