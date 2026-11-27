@@ -16,6 +16,7 @@
 #include <macgyver/TimeFormatter.h>
 #include <macgyver/FastMath.h>
 #include <boost/bind/bind.hpp>
+#include <boost/thread/thread.hpp>
 #include <macgyver/DateTime.h>
 #include <engines/grid/Engine.h>
 #include <grid-content/contentServer/definition/ContentInfoList.h>
@@ -44,6 +45,7 @@
 #include <grid-files/identification/LevelDef.h>
 #include <grid-files/identification/NewbaseParameterDef.h>
 #include <grid-files/identification/ProcessingTypeDef.h>
+#include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
 #include <macgyver/StringConversion.h>
 #include <spine/HTTP.h>
@@ -2085,6 +2087,8 @@ int Plugin::page_download(const Spine::Reactor & /*theReactor*/,
       return HTTP::Status::ok;
     }
 
+    Fmi::check_cancelled();
+
     uint sz = messageBytes.size();
     if (sz > 0)
     {
@@ -2266,6 +2270,8 @@ int Plugin::page_table(const Spine::Reactor & /*theReactor*/,
 
     for (uint y=0; y<height; y++)
     {
+      Fmi::check_cancelled();
+
       c = y*gridData.mColumns;
 
       // ### Row index and Y coordinate:
@@ -2366,6 +2372,8 @@ int Plugin::page_coordinates(const Spine::Reactor & /*theReactor*/,
 
     for (uint y=0; y<height; y++)
     {
+      Fmi::check_cancelled();
+
       c = y*coordinates.mColumns;
 
       // ### Row index and Y coordinate:
@@ -2696,6 +2704,8 @@ bool Plugin::waitForCachedImage(const std::string& hash,Spine::HTTP::Response &t
 
   while (time(nullptr) < endTime)
   {
+    Fmi::check_cancelled();
+
     // ### Use the requested image if it has been generated earlier.
 
     if (loadCachedImage(hash,theResponse))
@@ -2707,7 +2717,7 @@ bool Plugin::waitForCachedImage(const std::string& hash,Spine::HTTP::Response &t
     if (!isImageUnderConstruction(hash))
       return false;
 
-    time_usleep(0,10000);
+    boost::this_thread::sleep_for(boost::chrono::milliseconds(10));
   }
   return false;
 }
@@ -2826,6 +2836,11 @@ int Plugin::page_image(const Spine::Reactor & /*theReactor*/,
 
     try
     {
+      // Other requests wait for the image, so it is completed even if this request is cancelled
+      // or its thread interrupted
+      Fmi::CancellationScope notCancelled(nullptr);
+      boost::this_thread::disable_interruption notInterrupted;
+
       std::string fname = itsImageCache_dir + "/grid-gui-image_" + std::to_string(getTime()) + ".png";
 
       ImagePaintParameters params;
@@ -3008,6 +3023,11 @@ int Plugin::page_streamsImpl(const HTTP::Request &theRequest,
 
     try
     {
+      // Other requests wait for the image, so it is completed even if this request is cancelled
+      // or its thread interrupted
+      Fmi::CancellationScope notCancelled(nullptr);
+      boost::this_thread::disable_interruption notInterrupted;
+
       const char *fileExt = animation ? ".webp" : ".png";
       std::string fname = itsImageCache_dir + "/grid-gui-image_" + std::to_string(getTime()) + fileExt;
 
@@ -3173,6 +3193,11 @@ int Plugin::page_map(const Spine::Reactor & /*theReactor*/,
 
     try
     {
+      // Other requests wait for the image, so it is completed even if this request is cancelled
+      // or its thread interrupted
+      Fmi::CancellationScope notCancelled(nullptr);
+      boost::this_thread::disable_interruption notInterrupted;
+
       const double lon0 = (area ? area->lon0 : -180);
       const double lat1 = (area ? area->lat1 : 90);
       uint coordinateLines = getColorValue(coordinateLinesStr);
@@ -6199,6 +6224,8 @@ void Plugin::requestHandler(Spine::Reactor &theReactor,
     }
     catch (...)
     {
+      Fmi::rethrow_if_cancelled();
+
       // Catching all exceptions
 
       Fmi::Exception exception(BCP, "Request processing exception!", nullptr);
