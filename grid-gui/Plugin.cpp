@@ -3217,6 +3217,7 @@ int Plugin::page_map(const Spine::Reactor & /*theReactor*/,
         ostr << "</BODY></HTML>\n";
         theResponse.setContent(std::string(ostr.str()));
         theResponse.setHeader("Content-Type", "text/html; charset=UTF-8");
+        endImageConstruction(idx);
         return HTTP::Status::ok;
       }
 
