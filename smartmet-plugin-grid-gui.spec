@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
-Version: 26.11.27
+Version: 26.12.2
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -32,8 +32,8 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: libconfig17-devel
 BuildRequires: libwebp13-devel
 BuildRequires: smartmet-utils-devel >= 26.9.3
-BuildRequires: smartmet-library-macgyver-devel >= 26.11.26
-BuildRequires: smartmet-library-spine-devel >= 26.11.26
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
+BuildRequires: smartmet-library-spine-devel >= 26.12.2
 BuildRequires: smartmet-library-grid-files-devel >= 26.10.16
 BuildRequires: smartmet-library-grid-content-devel >= 26.10.16
 BuildRequires: smartmet-engine-grid-devel >= 26.10.23
@@ -41,10 +41,10 @@ BuildRequires: jsoncpp-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: gdal312-devel
 Requires: libconfig17
-Requires: smartmet-library-macgyver >= 26.11.26
+Requires: smartmet-library-macgyver >= 26.12.2
 Requires: smartmet-library-grid-files >= 26.10.17
 Requires: smartmet-library-grid-content >= 26.10.17
-Requires: smartmet-library-spine >= 26.11.26
+Requires: smartmet-library-spine >= 26.12.2
 Requires: smartmet-server >= 26.10.17
 Requires: smartmet-engine-grid >= 26.10.23
 Requires: jsoncpp
@@ -81,6 +81,13 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/%{DIRNAME}
 
 %changelog
+* Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
+- Fixed crashes in map images with blur=0 and with a colour map file which has names but
+  no values
+- File ids, producer ids and message indexes which are not numbers or do not fit in 32
+  bits are rejected
+- The image construction ends when the data request of the map page fails
+
 * Fri Nov 27 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.11.27-1.fmi
 - Add cancelation check in possibly long operations
 
