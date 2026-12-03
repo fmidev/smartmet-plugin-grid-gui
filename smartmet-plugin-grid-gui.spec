@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
-Version: 26.12.2
+Version: 26.12.3
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -32,27 +32,27 @@ BuildRequires: %{smartmet_boost}-devel
 BuildRequires: libconfig17-devel
 BuildRequires: libwebp13-devel
 BuildRequires: smartmet-utils-devel >= 26.9.3
-BuildRequires: smartmet-library-macgyver-devel >= 26.12.2
-BuildRequires: smartmet-library-spine-devel >= 26.12.2
-BuildRequires: smartmet-library-grid-files-devel >= 26.10.16
-BuildRequires: smartmet-library-grid-content-devel >= 26.10.16
-BuildRequires: smartmet-engine-grid-devel >= 26.10.23
+BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
+BuildRequires: smartmet-library-spine-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
+BuildRequires: smartmet-engine-grid-devel >= 26.12.3
 BuildRequires: jsoncpp-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: gdal312-devel
 Requires: libconfig17
-Requires: smartmet-library-macgyver >= 26.12.2
-Requires: smartmet-library-grid-files >= 26.10.17
-Requires: smartmet-library-grid-content >= 26.10.17
-Requires: smartmet-library-spine >= 26.12.2
-Requires: smartmet-server >= 26.10.17
-Requires: smartmet-engine-grid >= 26.10.23
+Requires: smartmet-library-macgyver >= 26.12.3
+Requires: smartmet-library-grid-files >= 26.12.3
+Requires: smartmet-library-grid-content >= 26.12.3
+Requires: smartmet-library-spine >= 26.12.3
+Requires: smartmet-server >= 26.12.3
+Requires: smartmet-engine-grid >= 26.12.3
 Requires: jsoncpp
 Requires: %{smartmet_fmt}
 Provides: %{SPECNAME}
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
-#TestRequires: smartmet-engine-grid >= 26.10.23
+#TestRequires: smartmet-engine-grid >= 26.12.3
 #TestRequires: valkey
 #TestRequires: smartmet-test-data >= 26.8.26
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
@@ -81,6 +81,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
+- Repackaged due to the ABI change of the date library in macgyver
+
 * Wed Dec 2 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.2-1.fmi
 - Fixed crashes in map images with blur=0 and with a colour map file which has names but
   no values
