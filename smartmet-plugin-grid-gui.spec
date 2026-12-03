@@ -4,7 +4,7 @@
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
 Version: 26.12.3
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-grid-gui
@@ -34,7 +34,7 @@ BuildRequires: libwebp13-devel
 BuildRequires: smartmet-utils-devel >= 26.9.3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.3
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.3-2
 BuildRequires: smartmet-library-grid-content-devel >= 26.12.3
 BuildRequires: smartmet-engine-grid-devel >= 26.12.3
 BuildRequires: jsoncpp-devel
@@ -42,7 +42,7 @@ BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: gdal312-devel
 Requires: libconfig17
 Requires: smartmet-library-macgyver >= 26.12.3
-Requires: smartmet-library-grid-files >= 26.12.3
+Requires: smartmet-library-grid-files >= 26.12.3-2
 Requires: smartmet-library-grid-content >= 26.12.3
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-server >= 26.12.3
@@ -81,6 +81,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/%{DIRNAME}
 
 %changelog
+* Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-2.fmi
+- Rebuilt for the land-sea mask fix of grid-files 26.12.3-2
+
 * Thu Dec 3 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.3-1.fmi
 - Repackaged due to the ABI change of the date library in macgyver
 
