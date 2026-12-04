@@ -1,0 +1,67 @@
+{
+  "schema": "smartmet-config-schema/1",
+  "module": "plugins.grid-gui",
+  "package": "smartmet-plugin-grid-gui",
+  "format": "gridconf",
+  "doc": "Grid GUI plugin: the private /grid-gui pages and the /gui user interface for browsing grid engine data.",
+  "defs": {
+    "file": { "type": "string", "format": "path", "pathBase": "absolute" }
+  },
+  "root": {
+    "type": "group",
+    "settings": {
+      "smartmet": {
+        "type": "group",
+        "settings": {
+          "plugin": {
+            "type": "group",
+            "settings": {
+              "grid-gui": {
+                "type": "group",
+                "settings": {
+                  "grid-files": {
+                    "type": "group",
+                    "settings": {
+                      "configFile": { "$ref": "file", "mandatory": true, "doc": "grid-files library configuration; used here for the topography (land-sea mask, elevation)." }
+                    }
+                  },
+                  "colorMapFiles": { "type": "array", "items": { "$ref": "file" }, "mandatory": true, "doc": "Color map files offered in the UI." },
+                  "colorFile": { "$ref": "file", "mandatory": true, "doc": "Named colors; reloaded when changed." },
+                  "animationEnabled": { "type": "bool", "mandatory": true, "doc": "Allow animations (WebP)." },
+                  "imageCache": {
+                    "type": "group",
+                    "settings": {
+                      "directory": { "$ref": "file", "mandatory": true, "doc": "Directory of the rendered images." },
+                      "maxImages": { "type": "int", "mandatory": true, "min": 0, "doc": "Prune the cache when it has more images." },
+                      "minImages": { "type": "int", "mandatory": true, "min": 0, "doc": "Images left after pruning." }
+                    }
+                  },
+                  "blockedProjections": {
+                    "type": "array",
+                    "items": { "type": "string" },
+                    "doc": "Geometry ids not offered as projections (integers; anything else stops the plugin)."
+                  },
+                  "maxProjectionPixels": { "type": "int", "default": 25000000, "min": 0, "doc": "Largest projection (columns * rows) an image may be drawn in." },
+                  "ui": {
+                    "type": "group",
+                    "doc": "The user interface; always private.",
+                    "settings": {
+                      "url": { "type": "string", "default": "/gui", "doc": "URL prefix; must start with / and differ from /grid-gui (else the plugin does not start). Empty = no user interface." },
+                      "directory": { "$ref": "file", "default": "/usr/share/smartmet/grid-gui", "doc": "Files of the user interface." },
+                      "visible": { "type": "bool", "removedLevel": "error", "removed": "refused since smartmet-plugin-grid-gui 26.10.25: the plugin does not start when it is set (the user interface is always private)" }
+                    }
+                  },
+                  "daliFile": { "type": "string", "removed": "not read since smartmet-plugin-grid-gui 25.3" },
+                  "isolineFile": { "type": "string", "removed": "not read since smartmet-plugin-grid-gui 25.11" },
+                  "land-sea-mask-file": { "type": "string", "removed": "not read since smartmet-plugin-grid-gui 25.11; the topography comes from grid-files.configFile" },
+                  "locationFiles": { "type": "array", "items": { "type": "string" }, "removed": "not read since smartmet-plugin-grid-gui 25.11" },
+                  "symbolMapFiles": { "type": "array", "items": { "type": "string" }, "removed": "not read since smartmet-plugin-grid-gui 25.11" }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
