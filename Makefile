@@ -23,6 +23,7 @@ LIBS += $(PREFIX_LDFLAGS) \
 	-lsmartmet-grid-content \
 	-lsmartmet-spine \
 	-lsmartmet-macgyver \
+	-leccodes \
 
 # What to install
 

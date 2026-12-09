@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
-Version: 26.12.8
+Version: 26.12.9
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -40,6 +40,7 @@ BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
 BuildRequires: jsoncpp-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: gdal312-devel
+BuildRequires: eccodes-devel >= 2.48.0
 Requires: libconfig17
 Requires: smartmet-library-macgyver >= 26.12.3
 Requires: smartmet-library-grid-files >= 26.12.4
@@ -48,6 +49,7 @@ Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-server >= 26.12.3
 Requires: smartmet-engine-grid >= 26.12.4-2
 Requires: jsoncpp
+Requires: eccodes >= 2.48.0
 Requires: %{smartmet_fmt}
 Provides: %{SPECNAME}
 #TestRequires: smartmet-utils-devel >= 26.9.3
@@ -83,6 +85,10 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.grid-gui.json
 
 %changelog
+* Wed Dec  9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-1.fmi
+- The Info view of /gui shows the ecCodes dump of GRIB messages as grib_dump prints it (the meanings of the code table values as comments) or as grib_dump -O (octets); new API call /gui/api/dump
+- Requires eccodes >= 2.48.0
+
 * Tue Dec  8 2026 Andris Pavēnis <andris.pavenis@fmi.fi> 26.12.8-1.fmi
 - Repackage
 

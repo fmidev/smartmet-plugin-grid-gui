@@ -1064,7 +1064,7 @@ function renderViewer()
     replace(viewer, box);
     replace($('legend'));
     api('info', {file: data.content.file, message: data.content.message}, {key: 'info'})
-        .then((info) => renderInfo(box, info))
+        .then((info) => renderInfo(box, info, {file: data.content.file, message: data.content.message}))
         .catch(report);
     return;
   }

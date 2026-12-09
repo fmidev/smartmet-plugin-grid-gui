@@ -78,7 +78,9 @@ squares, so single grid points can be inspected.
 panel that is closed at first and remembers whether it was opened.
 
 **Views.** Image, Map (on the world map), Streams and Animated streams (for direction
-fields), Info (the content records and all message attributes, with a filter), sample
+fields), Info (the content records and all message attributes, with a filter, and for
+GRIB messages the ecCodes dump as `grib_dump` prints it: the meanings of the code table
+values as comments, or with `grib_dump -O` octet positions), sample
 value and coordinate tables and the message bytes. The sample tables show a window of
 up to 100 × 100 grid points that can be moved over the whole grid; hovering a cell shows
 its indexes, coordinates (lat/lon and the grid's own x/y) and value.
@@ -233,6 +235,7 @@ All calls are `GET /gui/api/NAME?...`. Errors are `{"error": "..."}` with status
 | `stats` | `file`, `message`, `geometry`, [`projection`], [`file2`, `message2`], [`scale`, `offset`] | `{count, missing, min, max, mean, step, range}` |
 | `colormap` | `name` | `{name, stops: [[value, "AARRGGBB"], ...]}` |
 | `info` | `file`, `message` | producer, generation, file and content records, `Attributes: [[name, value], ...]` |
+| `dump` | `file`, `message`, [`mode`: `default` (grib_dump) or `wmo` (grib_dump -O)] | `{mode, available, text}`: the ecCodes dump of a GRIB message; `available` is false for other formats |
 | `sample` | `file`, `message`, [`i0`, `j0`, `size` (1..100, default 50)] | `{columns, rows, i0, j0, values[][], lat[][], lon[][], x[], y[]}`: a window of the grid in data order, `x`/`y` in the grid's own projection |
 
 Missing values are `null`. `stats.step` is the step of the hue scale of an image without

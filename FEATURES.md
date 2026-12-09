@@ -35,7 +35,8 @@ at `/grid-gui` offers the features of sections 1–8.
   shortcuts.
 - **Compare mode** — the same field in two generations side by side with the
   difference image B − A.
-- **Structured Info view** with an attribute filter.
+- **Structured Info view** with an attribute filter, and the ecCodes dump of GRIB messages
+  (`grib_dump` with the code table meanings as comments, or `grib_dump -O` octets).
 - **Map of the data area** — the Map view draws the lat/lon box of the data at full
   resolution (or the whole world).
 - **Colour map suggestions** when the field does not fit the chosen colour map.

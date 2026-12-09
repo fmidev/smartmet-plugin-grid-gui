@@ -38,6 +38,7 @@
 #include <grid-files/identification/ForecastTypeDef.h>
 #include <grid-files/identification/LevelDef.h>
 #include <grid-files/identification/ProcessingTypeDef.h>
+#include <eccodes.h>
 #include <json/json.h>
 #include <macgyver/Cancellation.h>
 #include <macgyver/Exception.h>
@@ -47,10 +48,12 @@
 #include <map>
 #include <set>
 #include <tuple>
+#include <cstdio>
 #include <cstring>
 #include <algorithm>
 #include <ctime>
 #include <memory>
+#include <mutex>
 #include <optional>
 #include <stdexcept>
 #include <string>
@@ -449,6 +452,7 @@ int Plugin::gui_api(const std::string& name,
         {"stats", &Plugin::api_stats},
         {"colormap", &Plugin::api_colormap},
         {"info", &Plugin::api_info},
+        {"dump", &Plugin::api_dump},
         {"sample", &Plugin::api_sample}};
 
     Json::Value result;
@@ -1540,6 +1544,77 @@ Json::Value Plugin::api_info(const HTTP::Request& theRequest)
       }
     }
     result["Attributes"] = attributes;
+    return result;
+  }
+  catch (const BadRequest&)
+  {
+    throw;
+  }
+  catch (...)
+  {
+    throw Fmi::Exception::Trace(BCP, "Operation failed!");
+  }
+}
+
+/*! \brief The ecCodes dump of a GRIB message, as grib_dump prints it: the keys with the
+    meanings of their code table values as comments (mode=default), or the octets of each
+    key in the sections (mode=wmo, grib_dump -O). Other than GRIB messages give
+    available=false. */
+
+Json::Value Plugin::api_dump(const HTTP::Request& theRequest)
+{
+  try
+  {
+    const auto fileId = static_cast<T::FileId>(requiredInteger(theRequest, "file"));
+    const auto messageIndex = requiredIdParameter<T::MessageIndex>(theRequest, "message");
+    const std::string mode = theRequest.getParameter("mode").value_or("default");
+    if (mode != "default" && mode != "wmo")
+      throw BadRequest("mode must be default or wmo");
+
+    auto dataServer = itsGridEngine->getDataServer_sptr();
+
+    std::vector<uchar> messageBytes;
+    std::vector<uint> messageSections;
+    if (dataServer->getGridMessageBytes(0, fileId, messageIndex, messageBytes, messageSections) != 0)
+      throw BadRequest("Unknown file or message");
+
+    Json::Value result(Json::objectValue);
+    result["mode"] = mode;
+
+    if (messageBytes.size() < 8 || std::memcmp(messageBytes.data(), "GRIB", 4) != 0)
+    {
+      result["available"] = false;
+      return result;
+    }
+
+    Fmi::check_cancelled();
+
+    // The dumpers share the default context of ecCodes; this is a rarely used
+    // admin page, so one dump at a time is plenty
+    static std::mutex dumpMutex;
+    std::lock_guard<std::mutex> lock(dumpMutex);
+
+    std::unique_ptr<codes_handle, decltype(&codes_handle_delete)> handle(
+        codes_handle_new_from_message(nullptr, messageBytes.data(), messageBytes.size()),
+        &codes_handle_delete);
+    if (!handle)
+      throw BadRequest("ecCodes could not decode the message");
+
+    char* buffer = nullptr;
+    std::size_t size = 0;
+    FILE* out = open_memstream(&buffer, &size);
+    if (out == nullptr)
+      throw Fmi::Exception(BCP, "open_memstream failed");
+
+    // The flags of grib_dump without options
+    codes_dump_content(handle.get(), out, mode.c_str(),
+                       CODES_DUMP_FLAG_VALUES | CODES_DUMP_FLAG_READ_ONLY, nullptr);
+    fclose(out);
+    std::string text(buffer, size);
+    free(buffer);
+
+    result["available"] = true;
+    result["text"] = text;
     return result;
   }
   catch (const BadRequest&)

@@ -1,0 +1,2 @@
+GET /gui/api/dump?file=4&message=3660&mode=json HTTP/1.0
+
