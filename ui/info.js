@@ -1,6 +1,7 @@
 // The Info view: the producer, generation, file and content records of the message, the
-// attributes of the message with a filter, and for GRIB messages the ecCodes dump
-// (as grib_dump prints it, with the meanings of the code table values as comments).
+// attributes of the message, and for GRIB messages the ecCodes dump (as grib_dump prints
+// it, with the meanings of the code table values as comments). One filter applies to both
+// the attributes and the dump.
 
 import {api, isAbort} from './api.js';
 import {el, replace} from './dom.js';
@@ -21,10 +22,12 @@ export function renderInfo(container, info, message)
 
   const attributes = info.Attributes || [];
   const body = el('tbody');
-  const filter = el('input', {type: 'search', placeholder: `Filter ${attributes.length} attributes`,
-                              'aria-label': 'Filter the attributes'});
+  const filter = el('input', {type: 'search', class: 'info-filter',
+                              placeholder: message ? 'Filter the attributes and the ecCodes dump'
+                                                   : `Filter ${attributes.length} attributes`,
+                              'aria-label': 'Filter the attributes and the dump'});
   const fill = () => {
-    const f = filter.value.trim().toLowerCase();
+    const f = filterText(filter);
     replace(body, attributes
         .filter(([k, v]) => !f || k.toLowerCase().includes(f) || String(v).toLowerCase().includes(f))
         .map(([k, v]) => el('tr', {}, el('th', {class: 'mono'}, k.replace(/^message\[\d+\]\./, '')),
@@ -35,27 +38,32 @@ export function renderInfo(container, info, message)
 
   replace(container,
       el('div', {class: 'info-grid'}, sections),
-      el('section', {class: 'info-section'}, el('h3', {}, 'Attributes'), filter,
+      filter,
+      el('section', {class: 'info-section'}, el('h3', {}, 'Attributes'),
           el('table', {class: 'info-table'}, body)),
-      message ? renderDump(message) : null);
+      message ? renderDump(message, filter) : null);
+}
+
+function filterText(filter)
+{
+  return filter.value.trim().toLowerCase();
 }
 
 // The grib_dump section. A key and the comment lines before it (default mode) form one
 // group for the filter, so that a match in the comment keeps the key and vice versa.
-function renderDump({file, message})
+function renderDump({file, message}, filter)
 {
   const mode = el('select', {'aria-label': 'Dump mode'},
       el('option', {value: 'default'}, 'Keys with code table meanings (grib_dump)'),
       el('option', {value: 'wmo'}, 'Octets of the sections (grib_dump -O)'));
-  const filter = el('input', {type: 'search', placeholder: 'Filter the dump', 'aria-label': 'Filter the dump'});
   const pre = el('pre', {class: 'dump mono'}, el('span', {class: 'muted'}, 'Loading…'));
   const section = el('section', {class: 'info-section'},
-      el('h3', {}, 'ecCodes dump'), el('div', {class: 'dump-controls'}, mode, filter), pre);
+      el('h3', {}, 'ecCodes dump'), el('div', {class: 'dump-controls'}, mode), pre);
 
   let groups = [];
 
   const fill = () => {
-    const f = filter.value.trim().toLowerCase();
+    const f = filterText(filter);
     const shown = groups.filter((g) => !f || g.text.includes(f));
     replace(pre, shown.flatMap((g) => g.lines.map((line) =>
         el('span', {class: isComment(line) ? 'dump-comment' : null}, line + '\n'))));

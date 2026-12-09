@@ -4,7 +4,7 @@
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
 Version: 26.12.9
-Release: 1%{?dist}.fmi
+Release: 2%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-grid-gui
@@ -85,6 +85,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.grid-gui.json
 
 %changelog
+* Wed Dec  9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-2.fmi
+- The filter of the /gui Info view applies to both the attributes and the ecCodes dump
+
 * Wed Dec  9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-1.fmi
 - The Info view of /gui shows the ecCodes dump of GRIB messages as grib_dump prints it (the meanings of the code table values as comments) or as grib_dump -O (octets); new API call /gui/api/dump
 - Requires eccodes >= 2.48.0

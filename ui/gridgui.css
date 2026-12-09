@@ -244,9 +244,8 @@ input.hue { background: linear-gradient(to right, red, yellow, lime, cyan, blue,
 .info-table th { text-align: left; font-weight: 500; color: var(--muted); padding: 2px 8px 2px 0; vertical-align: top; white-space: nowrap; }
 .info-table td { padding: 2px 0; word-break: break-all; }
 .info-table tr + tr { border-top: 1px solid var(--border); }
-.info-section input[type=search] { width: 100%; margin-bottom: 6px; }
 .dump-controls { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
-.dump-controls input[type=search] { flex: 1; margin-bottom: 0; }
+.info .info-filter { display: block; width: 100%; margin-bottom: 12px; }
 .dump { margin: 0; white-space: pre-wrap; word-break: break-all; max-height: 70vh; overflow: auto; }
 .dump-comment { color: var(--muted); }
 
