@@ -41,8 +41,9 @@ A list with only one choice is grayed out: it shows the value, which cannot be c
   `Temperature` finds `T-K`). The name a parameter was found by is shown after it.
 * **Units.** A temperature, pressure or wind speed can be shown in another unit by the
   name with that unit: `T-C` shows `T-K` in °C, `P-HPA` shows `P-PA` in hPa, `FF-KT` and
-  `FF-KMH` show `FF-MS` in knots and km/h. Typing such a name in the filter lists it, and
-  the *Unit* selector below the list switches between the units. A colour map made for
+  `FF-KMH` show `FF-MS` in knots and km/h. These names are listed right after the stored
+  parameter, the filter matches their names, descriptions and units (`°C` finds `T-C`),
+  and the *Unit* selector below the list switches between the units. A colour map made for
   another unit is replaced by its counterpart, such as `Temperature (-33C..68C)` for
   `Temperature (240K..341K)`. Deviations and differences of temperatures are not
   converted.

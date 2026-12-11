@@ -467,7 +467,8 @@ function field(label, help, control, note)
 
 // The parameter list with a filter: the filter matches names, descriptions and units, and
 // the beginnings of the other names of the parameters. The unit variants of the parameters,
-// such as T-C for T-K, are listed when the filter matches their names.
+// such as T-C for T-K, are listed right after the stored parameter, and the filter matches
+// their names, descriptions and units.
 let parameterFilter = '';
 
 function parameterPicker()
@@ -497,7 +498,7 @@ function parameterPicker()
       }
       for (const v of data.variants.filter((x) => x.stored === p.name))
       {
-        if ((f && has(v.name)) || v.name === state.parameter)
+        if (!f || has(v.name) || has(v.description) || has(v.units) || v.name === state.parameter)
         {
           options.push({value: v.name, label: variantLabel(v), exact: v.name.toLowerCase() === f,
                         title: `The values of ${v.stored} converted to ${v.units}`});
