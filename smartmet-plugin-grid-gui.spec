@@ -3,8 +3,8 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
-Version: 26.12.9
-Release: 2%{?dist}.fmi
+Version: 26.12.11
+Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
 URL: https://github.com/fmidev/smartmet-plugin-grid-gui
@@ -85,6 +85,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.grid-gui.json
 
 %changelog
+* Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
+- The /gui parameter list shows the unit variants (T-C, P-HPA, FF-KT, FF-KMH) after their stored parameters, and the filter matches their descriptions and units too
+
 * Wed Dec  9 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.9-2.fmi
 - The filter of the /gui Info view applies to both the attributes and the ecCodes dump
 
