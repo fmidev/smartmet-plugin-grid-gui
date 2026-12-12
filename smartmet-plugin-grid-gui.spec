@@ -3,7 +3,7 @@
 %define SPECNAME smartmet-plugin-%{DIRNAME}
 Summary: SmartMet grid-gui plugin
 Name: %{SPECNAME}
-Version: 26.12.11
+Version: 26.12.12
 Release: 1%{?dist}.fmi
 License: MIT
 Group: SmartMet/Plugins
@@ -34,27 +34,27 @@ BuildRequires: libwebp13-devel
 BuildRequires: smartmet-utils-devel >= 26.9.3
 BuildRequires: smartmet-library-macgyver-devel >= 26.12.3
 BuildRequires: smartmet-library-spine-devel >= 26.12.3
-BuildRequires: smartmet-library-grid-files-devel >= 26.12.4
-BuildRequires: smartmet-library-grid-content-devel >= 26.12.4-3
-BuildRequires: smartmet-engine-grid-devel >= 26.12.4-2
+BuildRequires: smartmet-library-grid-files-devel >= 26.12.12
+BuildRequires: smartmet-library-grid-content-devel >= 26.12.12
+BuildRequires: smartmet-engine-grid-devel >= 26.12.12
 BuildRequires: jsoncpp-devel
 BuildRequires: %{smartmet_fmt_devel}
 BuildRequires: gdal312-devel
 BuildRequires: eccodes-devel >= 2.48.0
 Requires: libconfig17
 Requires: smartmet-library-macgyver >= 26.12.3
-Requires: smartmet-library-grid-files >= 26.12.4
-Requires: smartmet-library-grid-content >= 26.12.4-3
+Requires: smartmet-library-grid-files >= 26.12.12
+Requires: smartmet-library-grid-content >= 26.12.12
 Requires: smartmet-library-spine >= 26.12.3
 Requires: smartmet-server >= 26.12.3
-Requires: smartmet-engine-grid >= 26.12.4-2
+Requires: smartmet-engine-grid >= 26.12.12
 Requires: jsoncpp
 Requires: eccodes >= 2.48.0
 Requires: %{smartmet_fmt}
 Provides: %{SPECNAME}
 #TestRequires: smartmet-utils-devel >= 26.9.3
 #TestRequires: smartmet-library-spine-plugin-test >= 26.11.26
-#TestRequires: smartmet-engine-grid >= 26.12.4-2
+#TestRequires: smartmet-engine-grid >= 26.12.12
 #TestRequires: valkey
 #TestRequires: smartmet-test-data >= 26.8.26
 #TestRequires: smartmet-library-grid-files-test >= 26.10.26
@@ -85,6 +85,9 @@ rm -rf $RPM_BUILD_ROOT
 %{_datadir}/smartmet/config-schema/plugins.grid-gui.json
 
 %changelog
+* Sat Dec 12 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.12-1.fmi
+- Rebuilt against grid-files 26.12.12 (ABI change)
+
 * Fri Dec 11 2026 Mika Heiskanen <mika.heiskanen@fmi.fi> - 26.12.11-1.fmi
 - The /gui parameter list shows the unit variants (T-C, P-HPA, FF-KT, FF-KMH) after their stored parameters, and the filter matches their descriptions and units too
 
